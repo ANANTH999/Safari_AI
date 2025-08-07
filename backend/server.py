@@ -207,83 +207,91 @@ class ChatProcessor:
     
     def convert_to_pdf(self, messages: List[ChatMessage], title: str) -> str:
         """Convert chat messages to PDF"""
-        # First convert to markdown, then to HTML, then to PDF
-        markdown_content = self.convert_to_markdown(messages, title)
-        
-        # Convert markdown to HTML
-        html_content = markdown.markdown(markdown_content, extensions=['codehilite', 'tables', 'fenced_code'])
-        
-        # Create styled HTML
-        styled_html = f"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="utf-8">
-            <title>{title}</title>
-            <style>
-                body {{
-                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                    line-height: 1.6;
-                    color: #333;
-                    max-width: 800px;
-                    margin: 0 auto;
-                    padding: 20px;
-                }}
-                h1, h2, h3 {{ color: #2c3e50; }}
-                code {{
-                    background-color: #f8f9fa;
-                    padding: 2px 4px;
-                    border-radius: 3px;
-                    font-family: 'Monaco', 'Consolas', monospace;
-                }}
-                pre {{
-                    background-color: #f8f9fa;
-                    border: 1px solid #e9ecef;
-                    border-radius: 5px;
-                    padding: 15px;
-                    overflow-x: auto;
-                }}
-                table {{
-                    border-collapse: collapse;
-                    width: 100%;
-                    margin: 15px 0;
-                }}
-                th, td {{
-                    border: 1px solid #ddd;
-                    padding: 8px;
-                    text-align: left;
-                }}
-                th {{
-                    background-color: #f8f9fa;
-                    font-weight: bold;
-                }}
-                blockquote {{
-                    border-left: 4px solid #3498db;
-                    padding-left: 15px;
-                    margin-left: 0;
-                    color: #555;
-                }}
-                hr {{
-                    border: none;
-                    border-top: 2px solid #ecf0f1;
-                    margin: 30px 0;
-                }}
-            </style>
-        </head>
-        <body>
-            {html_content}
-        </body>
-        </html>
-        """
-        
-        # Generate PDF
-        export_id = str(uuid.uuid4())
-        pdf_path = os.path.join(EXPORTS_DIR, f"{export_id}.pdf")
-        
-        html_doc = weasyprint.HTML(string=styled_html)
-        html_doc.write_pdf(pdf_path)
-        
-        return pdf_path
+        try:
+            # First convert to markdown, then to HTML, then to PDF
+            markdown_content = self.convert_to_markdown(messages, title)
+            
+            # Convert markdown to HTML
+            html_content = markdown.markdown(markdown_content, extensions=['codehilite', 'tables', 'fenced_code'])
+            
+            # Create styled HTML
+            styled_html = f"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <title>{title}</title>
+                <style>
+                    body {{
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                        line-height: 1.6;
+                        color: #333;
+                        max-width: 800px;
+                        margin: 0 auto;
+                        padding: 20px;
+                    }}
+                    h1, h2, h3 {{ color: #2c3e50; }}
+                    code {{
+                        background-color: #f8f9fa;
+                        padding: 2px 4px;
+                        border-radius: 3px;
+                        font-family: 'Monaco', 'Consolas', monospace;
+                    }}
+                    pre {{
+                        background-color: #f8f9fa;
+                        border: 1px solid #e9ecef;
+                        border-radius: 5px;
+                        padding: 15px;
+                        overflow-x: auto;
+                    }}
+                    table {{
+                        border-collapse: collapse;
+                        width: 100%;
+                        margin: 15px 0;
+                    }}
+                    th, td {{
+                        border: 1px solid #ddd;
+                        padding: 8px;
+                        text-align: left;
+                    }}
+                    th {{
+                        background-color: #f8f9fa;
+                        font-weight: bold;
+                    }}
+                    blockquote {{
+                        border-left: 4px solid #3498db;
+                        padding-left: 15px;
+                        margin-left: 0;
+                        color: #555;
+                    }}
+                    hr {{
+                        border: none;
+                        border-top: 2px solid #ecf0f1;
+                        margin: 30px 0;
+                    }}
+                </style>
+            </head>
+            <body>
+                {html_content}
+            </body>
+            </html>
+            """
+            
+            # Generate PDF
+            export_id = str(uuid.uuid4())
+            pdf_path = os.path.join(EXPORTS_DIR, f"{export_id}.pdf")
+            
+            # Write PDF - just pass the filename
+            html_doc = weasyprint.HTML(string=styled_html)
+            html_doc.write_pdf(pdf_path)
+            
+            return pdf_path
+            
+        except Exception as e:
+            print(f"PDF conversion error: {e}")
+            import traceback
+            traceback.print_exc()
+            raise e
 
 # Initialize processor
 processor = ChatProcessor()
