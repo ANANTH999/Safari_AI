@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            width: 350px;
+            min-height: 200px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            color: #333;
+            margin: 0 0 5px 0;
+        }
+        
+        .header p {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .status {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .status.detected {
+            background: #e8f5e8;
+            border-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            border-color: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 12px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.2s;
+        }
+        
+        .button:hover {
+            background: #0056b3;
+        }
+        
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .button.secondary {
+            background: #6c757d;
+        }
+        
+        .button.secondary:hover {
+            background: #545b62;
+        }
+        
+        .format-selection {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .format-option {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .format-option.selected {
+            border-color: #007AFF;
+            background: #e3f2fd;
+            color: #007AFF;
+        }
+        
+        .format-option:hover {
+            border-color: #007AFF;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007AFF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+            font-size: 11px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Chat Export</h1>
+        <p>Export your AI conversations</p>
+    </div>
+    
+    <div id="status" class="status">
+        Checking current page...
+    </div>
+    
+    <div class="format-selection">
+        <div class="format-option selected" data-format="pdf">
+            📄 PDF
+        </div>
+        <div class="format-option" data-format="markdown">
+            📝 Markdown
+        </div>
+    </div>
+    
+    <button id="exportBtn" class="button" disabled>
+        Export Conversation
+    </button>
+    
+    <div id="loading" class="loading">
+        <span class="spinner"></span>
+        Processing conversation...
+    </div>
+    
+    <button id="openWebApp" class="button secondary">
+        Open Web App
+    </button>
+    
+    <div class="footer">
+        Make sure you're on a ChatGPT or Claude conversation page
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
