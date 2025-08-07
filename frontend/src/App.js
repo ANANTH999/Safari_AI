@@ -29,7 +29,85 @@ function App() {
 
   useEffect(() => {
     fetchExportHistory();
+    
+    // Check for export data from Safari extension
+    const urlParams = new URLSearchParams(window.location.search);
+    const exportParam = urlParams.get('export');
+    
+    if (exportParam) {
+      try {
+        const exportData = JSON.parse(decodeURIComponent(exportParam));
+        setChatData({
+          title: exportData.title || '',
+          source: exportData.source || 'chatgpt',
+          format: exportData.format || 'pdf',
+          htmlContent: exportData.htmlContent || ''
+        });
+        
+        // Auto-process the export if we have valid data
+        if (exportData.title && exportData.htmlContent) {
+          setTimeout(() => {
+            processExtensionExport(exportData);
+          }, 1000);
+        }
+        
+        showNotification('📱 Data received from Safari extension!', 'success');
+        
+        // Clean up URL
+        window.history.replaceState(null, null, window.location.pathname);
+      } catch (error) {
+        console.error('Error parsing export data from URL:', error);
+        showNotification('Error processing data from Safari extension', 'error');
+      }
+    }
   }, []);
+
+  const processExtensionExport = async (exportData) => {
+    setIsProcessing(true);
+    
+    try {
+      // First parse the HTML to extract messages
+      const parseResponse = await axios.post(`${API_BASE_URL}/api/parse-html`, {
+        html_content: exportData.htmlContent,
+        source: exportData.source
+      });
+
+      if (parseResponse.data.length === 0) {
+        showNotification('No messages found in the provided content', 'error');
+        setIsProcessing(false);
+        return;
+      }
+
+      // Then export the parsed messages
+      const exportResponse = await axios.post(`${API_BASE_URL}/api/export-chat`, {
+        messages: parseResponse.data,
+        title: exportData.title,
+        source: exportData.source,
+        format: exportData.format
+      });
+
+      if (exportResponse.data.status === 'completed') {
+        // Trigger download
+        const downloadUrl = `${API_BASE_URL}${exportResponse.data.download_url}`;
+        window.open(downloadUrl, '_blank');
+        
+        showNotification(`🎉 Successfully exported as ${exportData.format.toUpperCase()}!`, 'success');
+        fetchExportHistory(); // Refresh history
+        
+        // Switch to history tab to show the new export
+        setActiveTab('history');
+      }
+
+    } catch (error) {
+      console.error('Export error:', error);
+      showNotification(
+        error.response?.data?.detail || 'Error exporting chat from Safari extension', 
+        'error'
+      );
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   const fetchExportHistory = async () => {
     try {
