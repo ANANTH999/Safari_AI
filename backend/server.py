@@ -280,7 +280,8 @@ class ChatProcessor:
         export_id = str(uuid.uuid4())
         pdf_path = os.path.join(EXPORTS_DIR, f"{export_id}.pdf")
         
-        HTML(string=styled_html).write_pdf(pdf_path)
+        html_doc = HTML(string=styled_html)
+        html_doc.write_pdf(pdf_path)
         
         return pdf_path
 
